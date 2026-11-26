@@ -1,0 +1,7 @@
+# Caché de Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+# Archivos de entorno (en caso de que crees uno más adelante)
+.env

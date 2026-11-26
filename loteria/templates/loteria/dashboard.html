@@ -1,0 +1,198 @@
+{% load tailwind_tags %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pronos AI - {{ config.nombre }}</title>
+    {% tailwind_css %}
+</head>
+<body class="bg-gray-900 text-gray-100 font-sans antialiased min-h-screen pb-10">
+
+    <!-- Navbar -->
+    <nav class="bg-gray-800 border-b border-gray-700 p-4 shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="w-full md:w-auto flex justify-between items-center">
+                <h1 class="text-xl md:text-2xl font-bold text-yellow-400 flex items-center gap-2">
+                    🎰 Pronos AI
+                </h1>
+                <span class="md:hidden bg-gray-700 text-xs px-3 py-1 rounded-full border border-gray-600 text-gray-300">
+                    {{ total_sorteos }} sorteos
+                </span>
+            </div>
+
+            <div class="w-full md:w-auto flex justify-center">
+                <div class="flex w-full md:w-auto space-x-1 bg-gray-900 p-1 rounded-lg">
+                    <a href="{% url 'dashboard' 'melate-retro' %}" 
+                       class="flex-1 md:flex-none text-center whitespace-nowrap px-3 md:px-5 py-2 rounded-md text-sm font-medium transition-colors {% if juego_id == 'melate-retro' %}bg-indigo-600 text-white shadow{% else %}text-gray-400 hover:text-white hover:bg-gray-800{% endif %}">
+                        Melate Retro
+                    </a>
+                    <a href="{% url 'dashboard' 'melate' %}" 
+                       class="flex-1 md:flex-none text-center whitespace-nowrap px-3 md:px-5 py-2 rounded-md text-sm font-medium transition-colors {% if juego_id == 'melate' %}bg-indigo-600 text-white shadow{% else %}text-gray-400 hover:text-white hover:bg-gray-800{% endif %}">
+                        Melate
+                    </a>
+                    <a href="{% url 'dashboard' 'chispazo' %}" 
+                       class="flex-1 md:flex-none text-center whitespace-nowrap px-3 md:px-5 py-2 rounded-md text-sm font-medium transition-colors {% if juego_id == 'chispazo' %}bg-indigo-600 text-white shadow{% else %}text-gray-400 hover:text-white hover:bg-gray-800{% endif %}">
+                        Chispazo
+                    </a>
+                </div>
+            </div>
+
+            <div class="hidden md:block">
+                <span class="bg-gray-700 text-sm px-4 py-2 rounded-full border border-gray-600 text-gray-300">
+                    Sorteos: {{ total_sorteos }}
+                </span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Contenido Principal -->
+    <main class="max-w-7xl mx-auto p-4 md:p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        
+        <!-- FILA 1 -->
+        <!-- Tarjeta Último Sorteo -->
+        <div class="bg-gray-800 p-5 md:p-6 rounded-xl border border-gray-700 shadow-md col-span-full lg:col-span-1">
+            <h2 class="text-base md:text-lg font-semibold mb-4 text-gray-300">Último Sorteo ({{ config.nombre }})</h2>
+            <div class="flex flex-wrap gap-2">
+                {% for num in ultimo_sorteo %}
+                    <span class="relative w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold text-white select-none
+                                 bg-[radial-gradient(circle_at_30%_30%,#f87171_0%,#991b1b_55%,#450a0a_100%)]
+                                 shadow-[0_4px_8px_rgba(0,0,0,0.6),inset_0_-3px_5px_rgba(0,0,0,0.5),inset_0_2px_3px_rgba(255,255,255,0.35)]
+                                 border border-red-950/60">{{ num }}</span>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Tarjeta Predicciones Markov -->
+        <div class="bg-gray-800 p-5 md:p-6 rounded-xl border border-gray-700 shadow-md col-span-full lg:col-span-2">
+            <h2 class="text-base md:text-lg font-semibold mb-4 text-gray-300">🤖 Top 10 Predicción IA (Markov)</h2>
+            <div class="grid grid-cols-4 sm:grid-cols-5 gap-2 md:gap-4">
+                {% for p in predicciones %}
+                    <div class="bg-gray-700 p-2 md:p-3 rounded-lg text-center border border-gray-600 hover:border-lime-700 transition-colors">
+                        <div class="text-lime-400 font-bold text-lg md:text-xl">{{ p.numero }}</div>
+                        <div class="text-[10px] md:text-xs text-gray-400">{{ p.prob }}%</div>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- FILA 2: WRAPPER IZQUIERDO (Tablas y Generador) -->
+        <div class="col-span-full lg:col-span-2 flex flex-col gap-6">
+            
+            <!-- Sub-grid para las dos tablas -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                <!-- Tabla Frecuentes -->
+                <div class="bg-gray-800 p-5 md:p-6 rounded-xl border border-gray-700 shadow-md">
+                    <h2 class="text-base md:text-lg font-semibold mb-4 text-gray-300">🔥 Top 5 Más Frecuentes</h2>
+                    <table class="w-full text-left text-sm">
+                        <thead class="text-gray-400 border-b border-gray-700">
+                            <tr><th class="pb-2">Número</th><th class="pb-2">Frecuencia</th><th class="pb-2">Prob.</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for s in stats %}
+                            <tr class="border-b border-gray-700 last:border-0 hover:bg-gray-700/50">
+                                <td class="py-2 font-bold text-blue-400">{{ s.numero }}</td>
+                                <td class="py-2">{{ s.frecuencia }}</td>
+                                <td class="py-2 text-green-400">{{ s.probabilidad }}%</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Tabla Atrasos -->
+                <div class="bg-gray-800 p-5 md:p-6 rounded-xl border border-gray-700 shadow-md">
+                    <h2 class="text-base md:text-lg font-semibold mb-4 text-gray-300">⏳ Top 5 Más Atrasados</h2>
+                    <table class="w-full text-left text-sm">
+                        <thead class="text-gray-400 border-b border-gray-700">
+                            <tr><th class="pb-2">Número</th><th class="pb-2">Sorteos sin salir</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for s in atrasos %}
+                            <tr class="border-b border-gray-700 last:border-0 hover:bg-gray-700/50">
+                                <td class="py-2 font-bold text-red-400">{{ s.numero }}</td>
+                                <td class="py-2">{{ s.atraso }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Generador de Jugadas IA (Ocupa el espacio en blanco) -->
+            <div class="bg-gray-800 p-5 md:p-6 rounded-xl border border-gray-700 shadow-md">
+                <h2 class="text-base md:text-lg font-semibold mb-4 text-gray-300">🎟️ Generador de Jugadas IA</h2>
+                
+                <form method="POST" class="flex flex-col sm:flex-row gap-4 items-end mb-6">
+                    {% csrf_token %}
+                    <div class="flex-1 w-full">
+                        <label class="block text-sm text-gray-400 mb-1">Cantidad de boletos</label>
+                        <input type="number" name="cantidad" min="1" max="10" value="{{ cantidad_default }}" class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div class="flex-1 w-full">
+                        <label class="block text-sm text-gray-400 mb-1">Filtro de Pares/Impares</label>
+                        <select name="filtro_pares" class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-white focus:outline-none focus:border-indigo-500">
+                            <option value="" {% if filtro_default == '' %}selected{% endif %}>Cualquier combinación</option>
+                            <option value="3" {% if filtro_default == '3' %}selected{% endif %}>Exactamente 3 pares</option>
+                            <option value="2" {% if filtro_default == '2' %}selected{% endif %}>Exactamente 2 pares</option>
+                            <option value="4" {% if filtro_default == '4' %}selected{% endif %}>Exactamente 4 pares</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="w-full sm:w-auto bg-violet-600 hover:bg-violet-500 text-white font-medium py-2 px-6 rounded-lg transition-colors shadow-lg">
+                        Generar Boletos
+                    </button>
+                </form>
+
+                {% if boletos_generados %}
+                    <div class="bg-gray-900/50 p-4 rounded-lg border border-gray-700">
+                        <h3 class="text-sm font-semibold text-gray-400 mb-3">Boletos Sugeridos:</h3>
+                        <div class="flex flex-col gap-3">
+                            {% for boleto in boletos_generados %}
+                                <div class="flex items-center gap-3">
+                                    <span class="text-indigo-400 font-bold w-20 text-sm">Jugada {{ forloop.counter }}:</span>
+                                    
+                                    <div class="flex items-center gap-2.5">
+                                        {% for num in boleto %}
+                                            <span class="bg-[radial-gradient(circle_at_30%_30%,#374151_0%,#1f2937_60%,#111827_100%)] text-gray-100 font-bold rounded-full w-7 h-7 flex items-center justify-center shadow-[0_4px_6px_rgba(0,0,0,0.6),inset_0_-2px_4px_rgba(0,0,0,0.6),inset_0_1px_2px_rgba(255,255,255,0.2)] text-base">
+                                                {{ num }}
+                                            </span>
+
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        <p class="text-xs text-yellow-500/80 mt-4">⚠️ Recuerda: Estos números tienen mayor probabilidad estadística, no certeza.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- FILA 2: WRAPPER DERECHO (Compañeros) -->
+        <div class="col-span-full lg:col-span-1">
+            <div class="bg-gray-800 p-5 md:p-6 rounded-xl border border-gray-700 shadow-md h-full">
+                <h2 class="text-base md:text-lg font-semibold mb-4 text-gray-300">🤝 Números Compañeros</h2>
+                <div class="space-y-2">
+                    {% for c in companeros %}
+                    <div class="flex justify-between items-center bg-gray-700 p-2 rounded border border-gray-600">
+                        <div class="flex items-center gap-2">
+                            <span class="bg-indigo-500 text-white rounded-full w-8 h-8 flex items-center justify-center text-sm shadow">{{ c.n1 }}</span>
+                            <span class="text-gray-400">+</span>
+                            <span class="bg-indigo-500 text-white rounded-full w-8 h-8 flex items-center justify-center text-sm shadow">{{ c.n2 }}</span>
+                        </div>
+                        <span class="text-sm font-semibold text-gray-300">{{ c.veces }} veces</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Aviso de Responsabilidad Global -->
+        <div class="col-span-full bg-yellow-900/30 border border-yellow-700/50 p-4 rounded-xl text-yellow-200 text-sm text-center mt-2 shadow-inner">
+            ⚠️ <strong>Recuerda:</strong> Juega con responsabilidad. Estos números tienen mayor probabilidad estadística, <strong>no certeza.</strong>
+        </div>
+
+    </main>
+</body>
+</html>
