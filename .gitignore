@@ -1,7 +1,15 @@
-# Caché de Python
+# Cache de Python
 __pycache__/
 *.pyc
 *.pyo
 *.pyd
-# Archivos de entorno
+
+# Archivos de entorno y configuración
 .env
+pronos_ai/settings/production.py
+
+# Base de datos local
+db.sqlite3
+
+# Archivos estáticos generados
+staticfiles/
