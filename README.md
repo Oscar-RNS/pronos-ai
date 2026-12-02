@@ -177,7 +177,6 @@ python manage.py collectstatic --settings=pronos_ai.settings.production
 * **Sin modelos propios:** `loteria` no define modelos ni migraciones; toda la lógica vive en servicios y vistas. Las vistas se cubren con tests en `loteria/tests.py`.
 * **Sin fechas:** los datasets solo contienen números, por lo que no es posible filtrar por rango temporal ni mostrar la fecha de cada sorteo.
 * **Cálculo en cada petición:** los cálculos se recalculan en cada carga del dashboard; para datasets grandes conviene cachearlos o precalcularlos.
-* **Clave insegura de desarrollo:** `base.py` incluye una `SECRET_KEY` de desarrollo; en producción debe sobrescribirse en `production.py`.
 * **`db.sqlite3` versionado:** el archivo está en `.gitignore` pero ya fue commiteado previamente.
 * **Dependencias sobrantes:** `requirements.txt` incluye paquetes del entorno que no usa la aplicación web.
 
