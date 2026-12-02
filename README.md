@@ -62,9 +62,9 @@ pronos_ai/
 │   └── views.py
 ├── pronos_ai/                         # Configuración del proyecto
 │   ├── settings/
-│   │   ├── base.py                    # Configuración común
-│   │   ├── local.py                   # Desarrollo (DEBUG=True)
-│   │   └── production.example.py      # Plantilla para producción
+│   │   ├── base.py                    # Configuración común + carga de .env
+│   │   ├── local.py                   # Desarrollo (hereda de base.py)
+│   │   └── production.example.py      # Opcional: módulo de producción
 │   ├── asgi.py
 │   ├── urls.py
 │   └── wsgi.py
@@ -78,7 +78,7 @@ pronos_ai/
 └── requirements.txt
 ```
 
-> `pronos_ai/settings/production.py` está en `.gitignore`: se crea a partir de `production.example.py` en cada servidor.
+> Las variables sensibles viven en `.env` (ignorado por Git). `.env.example` sí se versiona como plantilla.
 
 ---
 
@@ -92,6 +92,12 @@ python -m venv .venv
 source .venv/bin/activate
 
 pip install -r requirements.txt
+
+# Crear el archivo de entorno local a partir de la plantilla
+cp .env.example .env
+# Generar una SECRET_KEY y pegarla en .env:
+python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
+
 python manage.py migrate        # Solo para las apps internas de Django (admin, sesiones…)
 python manage.py runserver
 ```
@@ -103,7 +109,7 @@ Abrir:
 * <http://127.0.0.1:8000/juego/chispazo/>
 * <http://127.0.0.1:8000/admin/> → administración de Django (requiere `createsuperuser`)
 
-`manage.py` usa `pronos_ai.settings.local` por defecto, así que no hace falta configurar variables de entorno para desarrollo.
+`manage.py` usa `pronos_ai.settings.local` por defecto, que hereda de `base.py`. `base.py` carga el `.env` de la raíz con `python-dotenv` antes de leer cualquier variable, así que el mismo `.env` funciona en Windows y Linux.
 
 ### Estilos (Tailwind)
 
@@ -154,20 +160,31 @@ Para agregar un sorteo nuevo basta con añadir su CSV en `data/` y registrar su 
 
 ## 🔧 Configuración y despliegue
 
-La configuración está dividida en tres módulos:
+Toda la configuración vive en `base.py` y se alimenta de variables de entorno cargadas desde el `.env` de la raíz (vía `python-dotenv`):
 
-* `base.py`: configuración común (apps, middleware, templates, rutas, SQLite por defecto).
-* `local.py`: desarrollo (`DEBUG=True`, `ALLOWED_HOSTS` locales).
-* `production.example.py`: plantilla para producción (MySQL como ejemplo). Copiarla como `production.py`, completar credenciales y ajustar el motor real.
+| Variable | Obligatoria | Default | Uso |
+| --- | --- | --- | --- |
+| `SECRET_KEY` | Sí | — (falla al iniciar) | Clave criptográfica de Django |
+| `DEBUG` | No | `False` | `True`, `1`, `yes` u `on` activan el modo debug |
+| `ALLOWED_HOSTS` | No | vacío | Lista separada por comas |
 
-`passenger_wsgi.py` y `pronos_ai/wsgi.py` apuntan a `pronos_ai.settings.production`. Pasos típicos de despliegue:
+* `base.py`: configuración común y lectura de variables de entorno.
+* `local.py`: desarrollo; solo hereda de `base.py` (sin valores hardcodeados).
+* `production.example.py`: opcional, solo si necesitás un módulo de producción dedicado.
+
+`wsgi.py`, `asgi.py` y `passenger_wsgi.py` usan `pronos_ai.settings.base` por defecto. Si preferís otro módulo, definí `DJANGO_SETTINGS_MODULE` en el entorno (tiene prioridad sobre el `.env`).
+
+Los valores ya exportados en el entorno del proceso **no** son sobrescritos por `.env` (comportamiento por defecto de `python-dotenv`), lo que permite inyectar secretos desde Passenger o el panel del hosting.
+
+Despliegue típico en el VPS:
 
 ```bash
-cp pronos_ai/settings/production.example.py pronos_ai/settings/production.py
-# Editar production.py: SECRET_KEY, ALLOWED_HOSTS, DATABASES
-python manage.py migrate --settings=pronos_ai.settings.production
-python manage.py tailwind build
-python manage.py collectstatic --settings=pronos_ai.settings.production
+pip install -r requirements.txt
+cp .env.example .env
+# Editar .env: SECRET_KEY, DEBUG=False, ALLOWED_HOSTS=tu-dominio.com
+python manage.py migrate
+python manage.py collectstatic --noinput
+# Reiniciar Passenger (ver instrucciones en la documentación del hosting)
 ```
 
 ---

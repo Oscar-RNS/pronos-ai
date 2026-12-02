@@ -1,18 +1,6 @@
 # settings/production.example.py
-# Copia este archivo al servidor, renómbralo a production.py y llena los datos reales.
+# Optional: copy this file to production.py only if you need a dedicated
+# production settings module. Every value is read from the project root .env
+# file through base.py, so no secrets belong in this file.
 
-from .base import *
-
-DEBUG = False
-ALLOWED_HOSTS = ['dominio.com']
-
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'tu_nombre_de_db',
-        'USER': 'tu_usuario_db',
-        'PASSWORD': 'tu_contraseña_aqui',
-        'HOST': 'localhost',
-        'PORT': '3306',
-    }
-}
+from .base import *  # noqa: F401,F403

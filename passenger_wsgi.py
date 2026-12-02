@@ -1,7 +1,10 @@
 # passenger_wsgi.py
-import sys, os
+import os
+import sys
+
 sys.path.insert(0, os.path.dirname(__file__))
-from pronos_ai.wsgi import application
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'pronos_ai.settings.production')
-from django.core.wsgi import get_wsgi_application
-application = get_wsgi_application()
+
+# Set the settings module before importing anything that loads Django settings.
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'pronos_ai.settings.base')
+
+from pronos_ai.wsgi import application  # noqa: E402,F401

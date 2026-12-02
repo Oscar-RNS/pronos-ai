@@ -36,6 +36,7 @@ Pygments==2.21.0
 pyparsing==3.3.3
 pytailwindcss==0.4.2
 python-dateutil==4.0.0
+python-dotenv==1.2.4
 python-multipart==0.0.34
 python-slugify==9.2.0
 PyYAML==6.0.4
