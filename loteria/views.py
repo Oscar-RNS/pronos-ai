@@ -4,10 +4,21 @@ from . import services
 def dashboard(request, juego_id='melate-retro'):
     """Dashboard dinámico para el juego seleccionado."""
     df, config = services.cargar_datos(juego_id)
-    
+
+    if config is None:
+        return render(request, 'loteria/error.html', {
+            'titulo': 'Sorteo no encontrado',
+            'mensaje': f'El sorteo «{juego_id}» no existe.',
+            'detalle': 'Vuelve al inicio y elige uno de los sorteos disponibles.',
+        }, status=404)
+
     if df is None:
-        return render(request, 'loteria/error.html', {'mensaje': f'No hay datos para {juego_id}'})
-    
+        return render(request, 'loteria/error.html', {
+            'titulo': 'Datos no disponibles',
+            'mensaje': f'No hay datos cargados para {config["nombre"]}.',
+            'detalle': 'El archivo de resultados no está disponible en el servidor. Inténtalo más tarde.',
+        }, status=503)
+
     stats = services.analizar_datos(df, config)
     predicciones, ultimo_sorteo = services.predecir_markov(df, config)
     companeros = services.obtener_companeros(df)
