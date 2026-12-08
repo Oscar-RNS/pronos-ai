@@ -32,15 +32,21 @@ Incluye un **Generador de Jugadas** que muestrea combinaciones ponderadas por la
 
 ---
 
-## 🛠️ Stack tecnológico
+## 🛠️ Stack Tecnológico
 
-* **Backend:** Python 3.11+ (probado con Python 3.15.2) y Django 6.1.3.
-* **Análisis de datos:** NumPy 2.5.5 y Pandas 3.1.1.
-* **Frontend:** Django Templates, Tailwind CSS v4.3.3 (vía `django-tailwind` 4.6.0) y daisyUI.
-* **Base de datos:** SQLite, usada solo por las apps internas de Django (la app `loteria` no define modelos ni migraciones).
-* **Producción:** WSGI con Apache/Passenger mediante `passenger_wsgi.py`.
+| Capa | Tecnología | Versión / Notas |
+|------|-----------|----------------|
+| **Backend** | <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg" width="20" height="20" alt="Python" /> Python | 3.11+ (probado con 3.15.2) |
+| **Framework Web** | <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/django/django-plain.svg" width="20" height="20" alt="Django" /> Django | 6.1.3 |
+| **Análisis de Datos** | <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/numpy/numpy-original.svg" width="20" height="20" alt="NumPy" /> NumPy | 2.5.5 |
+|  | <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/pandas/pandas-plain.svg" width="20" height="20" alt="Pandas" /> Pandas | 3.1.1 |
+| | **Frontend** | Django Templates | Motor de plantillas nativo |   
+| | <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/tailwindcss/tailwindcss-original.svg" width="20" height="20" alt="Tailwind" /> Tailwind CSS | v4.3.3 (vía django-tailwind 4.6.0) |
+| | <img src="https://cdn.jsdelivr.net/npm/simple-icons@latest/icons/daisyui.svg" width="20" height="20" alt="daisyUI" /> daisyUI | Componentes UI |   
+| **Base de Datos** | <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/sqlite/sqlite-original.svg" width="20" height="20" alt="SQLite" /> SQLite | Solo apps internas de Django; la app `lotería` no define modelos ni migraciones |
+| **Producción** | <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/apache/apache-original.svg" width="20" height="20" alt="Apache" /> Apache + Passenger | WSGI mediante `passenger_wsgi.py` |
 
-> ℹ️ `requirements.txt` es un listado del entorno completo e incluye paquetes que la aplicación web no usa directamente (por ejemplo `streamlit`, `matplotlib`, `seaborn`, `altair`, `uvicorn`).
+> ℹ️ **Nota:** `requirements.txt` incluye el entorno completo y paquetes que la aplicación web no usa directamente (p. ej. `streamlit`, `matplotlib`, `seaborn`, `altair`, `uvicorn`).   
 
 ---
 
@@ -78,50 +84,6 @@ pronos_ai/
 └── requirements.txt
 ```
 
-> Las variables sensibles viven en `.env` (ignorado por Git). `.env.example` sí se versiona como plantilla.
-
----
-
-## ⚙️ Puesta en marcha (local)
-
-```bash
-python -m venv .venv
-# Windows
-.venv\Scripts\activate
-# Linux/macOS
-source .venv/bin/activate
-
-pip install -r requirements.txt
-
-# Crear el archivo de entorno local a partir de la plantilla
-cp .env.example .env
-# Generar una SECRET_KEY y pegarla en .env:
-python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
-
-python manage.py migrate        # Solo para las apps internas de Django (admin, sesiones…)
-python manage.py runserver
-```
-
-Abrir:
-
-* <http://127.0.0.1:8000/> → Melate Retro (ruta por defecto)
-* <http://127.0.0.1:8000/juego/melate/>
-* <http://127.0.0.1:8000/juego/chispazo/>
-* <http://127.0.0.1:8000/admin/> → administración de Django (requiere `createsuperuser`)
-
-`manage.py` usa `pronos_ai.settings.local` por defecto, que hereda de `base.py`. `base.py` carga el `.env` de la raíz con `python-dotenv` antes de leer cualquier variable, así que el mismo `.env` funciona en Windows y Linux.
-
-### Estilos (Tailwind)
-
-El CSS ya está compilado en `theme/static/css/dist/styles.css`, por lo que `runserver` funciona sin Node ni pasos adicionales. Si se modifican clases en las plantillas:
-
-```bash
-python manage.py tailwind build     # Compilación única
-python manage.py tailwind start     # Modo watch durante el desarrollo
-```
-
----
-
 ## 🔗 Rutas
 
 | Ruta | Vista | Descripción |
@@ -151,41 +113,10 @@ Los CSV no incluyen fecha ni identificador de sorteo; cada fila es una combinaci
 | Archivo | Columnas | Rango numérico | Sorteos (filas) |
 | --- | --- | --- | --- |
 | `data/melate.csv` | `R1`–`R6` | 1–56 | 4,295 |
-| `data/melate_retro.csv` | `F1`–`F6` | 1–39 | 1,689 |
+| `data/melate_retro.csv` | `R1`–`R6` | 1–39 | 1,689 |
 | `data/chispazo.csv` | `R1`–`R5` | 1–28 | 12,396 |
 
 Para agregar un sorteo nuevo basta con añadir su CSV en `data/` y registrar su configuración (`max_num`, `bolas`, `archivo`, `nombre`) en el diccionario `JUEGOS` de `loteria/services.py`.
-
----
-
-## 🔧 Configuración y despliegue
-
-Toda la configuración vive en `base.py` y se alimenta de variables de entorno cargadas desde el `.env` de la raíz (vía `python-dotenv`):
-
-| Variable | Obligatoria | Default | Uso |
-| --- | --- | --- | --- |
-| `SECRET_KEY` | Sí | — (falla al iniciar) | Clave criptográfica de Django |
-| `DEBUG` | No | `False` | `True`, `1`, `yes` u `on` activan el modo debug |
-| `ALLOWED_HOSTS` | No | vacío | Lista separada por comas |
-
-* `base.py`: configuración común y lectura de variables de entorno.
-* `local.py`: desarrollo; solo hereda de `base.py` (sin valores hardcodeados).
-* `production.example.py`: opcional, solo si necesitás un módulo de producción dedicado.
-
-`wsgi.py`, `asgi.py` y `passenger_wsgi.py` usan `pronos_ai.settings.base` por defecto. Si preferís otro módulo, definí `DJANGO_SETTINGS_MODULE` en el entorno (tiene prioridad sobre el `.env`).
-
-Los valores ya exportados en el entorno del proceso **no** son sobrescritos por `.env` (comportamiento por defecto de `python-dotenv`), lo que permite inyectar secretos desde Passenger o el panel del hosting.
-
-Despliegue típico en el VPS:
-
-```bash
-pip install -r requirements.txt
-cp .env.example .env
-# Editar .env: SECRET_KEY, DEBUG=False, ALLOWED_HOSTS=tu-dominio.com
-python manage.py migrate
-python manage.py collectstatic --noinput
-# Reiniciar Passenger (ver instrucciones en la documentación del hosting)
-```
 
 ---
 
