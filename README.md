@@ -57,7 +57,7 @@ pronos_ai/
 ├── data/                              # Datasets históricos (CSV, sin fechas)
 │   ├── chispazo.csv                   # 12,396 sorteos · R1–R5
 │   ├── melate.csv                     #  4,295 sorteos · R1–R6
-│   └── melate_retro.csv               #  1,689 sorteos · F1–F6
+│   └── melate_retro.csv               #  1,689 sorteos · R1–R6
 ├── loteria/                           # App principal
 │   ├── templates/loteria/
 │   │   ├── dashboard.html
